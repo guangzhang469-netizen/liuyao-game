@@ -1,8 +1,8 @@
 @echo off
-chcp 65001 >nul
 setlocal
-set "APP_URL=file:///%~dp0index.html"
-set "APP_URL=%APP_URL:\=/%"
+for %%I in ("%~dp0..") do set "ROOT_DIR=%%~fI"
+set "TARGET=%ROOT_DIR%\index.html"
+set "APP_URL=file:///%TARGET:\=/%"
 
 where msedge >nul 2>nul
 if %ERRORLEVEL%==0 (
@@ -30,5 +30,5 @@ if exist "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" (
   exit /b 0
 )
 
-start "" "%~dp0index.html"
+start "" "%TARGET%"
 exit /b 0
