@@ -2,10 +2,10 @@
   "use strict";
 
   var LY = window.LiuYao;
-  var Engine = LY.Engine;
   var Takashima = LY.Takashima;
   var Cases = LY.Cases;
   var SoundFX = LY.SoundFX;
+  var CoinArena = LY.CoinArena;
   var LINE_NAMES = LY.LINE_NAMES;
 
   var STORAGE_PROGRESS = "liuyao_takashima_progress_v1";
@@ -67,10 +67,10 @@
     methodCoins: document.getElementById("methodCoins"),
     methodTakashima: document.getElementById("methodTakashima"),
     stageStatusText: document.getElementById("stageStatusText"),
-    coins: [
-      document.getElementById("coin0"),
-      document.getElementById("coin1"),
-      document.getElementById("coin2")
+    miniCoins: [
+      document.getElementById("miniCoin0"),
+      document.getElementById("miniCoin1"),
+      document.getElementById("miniCoin2")
     ],
     coinLabels: [
       document.getElementById("coinLabel0"),
@@ -80,7 +80,7 @@
     progressText: document.getElementById("progressText"),
     tossFeedback: document.getElementById("tossFeedback"),
     progressFill: document.getElementById("progressFill"),
-    btnToss: document.getElementById("btnToss"),
+    btnOpenArena: document.getElementById("btnOpenArena"),
     btnResetCast: document.getElementById("btnResetCast"),
     boardHint: document.getElementById("boardHint"),
     livePreviewWrap: document.getElementById("livePreviewWrap"),
@@ -306,6 +306,19 @@
     updateCastControls();
   }
 
+  function renderMiniCoinsPreview() {
+    var lastLine = state.lines.length > 0 ? state.lines[state.lines.length - 1] : null;
+    for (var i = 0; i < 3; i++) {
+      var isBack = lastLine ? lastLine.coins[i] === 2 : false;
+      if (el.miniCoins[i]) {
+        el.miniCoins[i].innerHTML = CoinArena.renderMiniCoinSvg(isBack);
+      }
+      if (el.coinLabels[i]) {
+        el.coinLabels[i].textContent = isBack ? "仰月 · 2" : "開元 · 3";
+      }
+    }
+  }
+
   function updateCastControls() {
     var count = state.lines.length;
     el.progressText.textContent = "已完成 " + count + " / 6 爻";
@@ -313,16 +326,18 @@
 
     if (count < 6) {
       var nextName = LINE_NAMES[count];
-      el.stageStatusText.textContent = state.isTossing ? "铜钱飞旋中…" : "待起" + nextName;
-      el.btnToss.disabled = state.isTossing;
-      el.btnToss.textContent = state.castMethod === "coins" ? "掷钱起" + nextName : "略筮速断成卦";
+      el.stageStatusText.textContent = "待起" + nextName;
+      el.btnOpenArena.disabled = false;
+      el.btnOpenArena.textContent =
+        state.castMethod === "coins" ? "进入 3D 抛卦案台（起" + nextName + "）" : "进入 3D 案台 · 略筮速断";
       el.btnResetCast.classList.toggle("hidden", count === 0);
     } else {
       el.stageStatusText.textContent = "六爻已成";
-      el.btnToss.disabled = false;
-      el.btnToss.textContent = state.playMode === "story" ? "重起此案之卦" : "重新起卦";
+      el.btnOpenArena.disabled = false;
+      el.btnOpenArena.textContent = state.playMode === "story" ? "重开 3D 案台重占" : "重新进入 3D 抛卦";
       el.btnResetCast.classList.add("hidden");
     }
+    renderMiniCoinsPreview();
   }
 
   function renderPreviewStack() {
@@ -435,77 +450,14 @@
     el.boardHint.textContent = "主断爻：" + LINE_NAMES[res.focusLineIndex] + " · 世在" + LINE_NAMES[res.shiIndex] + "，应在" + LINE_NAMES[res.yingIndex];
   }
 
-  function animateCoins(coins) {
-    return new Promise(function (resolve) {
-      el.coins.forEach(function (coinEl, idx) {
-        coinEl.classList.remove("tossing-front", "tossing-back", "show-back");
-        void coinEl.offsetWidth;
-        var isBack = coins[idx] === 2;
-        coinEl.classList.add(isBack ? "tossing-back" : "tossing-front");
-        el.coinLabels[idx].textContent = "…";
-      });
-      SoundFX.playCoinToss();
-
-      setTimeout(function () {
-        el.coins.forEach(function (coinEl, idx) {
-          var isBack = coins[idx] === 2;
-          coinEl.classList.remove("tossing-front", "tossing-back");
-          coinEl.classList.toggle("show-back", isBack);
-          el.coinLabels[idx].textContent = isBack ? "背 · 2" : "正 · 3";
-        });
-        resolve();
-      }, 690);
-    });
-  }
-
-  function handleTossClick() {
-    if (state.isTossing) return;
+  function openCoinArena() {
     if (state.lines.length >= 6) {
       resetCastState();
-      return;
     }
-    if (state.castMethod === "coins") {
-      tossOneCoinLine();
-    } else {
-      tossTakashimaFast();
-    }
-  }
-
-  function tossOneCoinLine() {
-    state.isTossing = true;
-    updateCastControls();
-    var line = Engine.tossCoins();
-    var idx = state.lines.length;
-
-    animateCoins(line.coins).then(function () {
-      state.lines.push(line);
-      state.isTossing = false;
-      el.tossFeedback.innerHTML =
-        "<strong>" + LINE_NAMES[idx] + "</strong>：" + line.coins.join("+") + "=" + line.sum +
-        " · <strong>" + line.label + (line.isMoving ? " " + line.mark : "") + "</strong>";
-      renderPreviewStack();
-      updateCastControls();
-      if (state.lines.length === 6) {
-        finishDivination(false);
-      }
-    });
-  }
-
-  function tossTakashimaFast() {
-    state.isTossing = true;
-    updateCastControls();
-    var fullLines = Takashima.takashimaDivinate();
-    var lastLine = fullLines[5];
-
-    animateCoins(lastLine.coins).then(function () {
-      state.lines = fullLines;
-      state.isTossing = false;
-      var movingIdx = fullLines.findIndex(function (l) { return l.isMoving; });
-      el.tossFeedback.innerHTML =
-        "略筮成卦 · 单动在 <strong>" + LINE_NAMES[movingIdx] + "</strong>（" + fullLines[movingIdx].label + " " + fullLines[movingIdx].mark + "）";
-      renderPreviewStack();
-      updateCastControls();
-      finishDivination(false);
+    CoinArena.open({
+      question: getActiveQuestion(),
+      lines: state.lines,
+      castMethod: state.castMethod
     });
   }
 
@@ -646,11 +598,7 @@
   function resetCastState() {
     state.lines = [];
     state.currentResult = null;
-    el.tossFeedback.textContent = "轻触按钮掷钱，自初爻排至上爻";
-    el.coins.forEach(function (coinEl, idx) {
-      coinEl.classList.remove("tossing-front", "tossing-back", "show-back");
-      el.coinLabels[idx].textContent = "正 · 3";
-    });
+    el.tossFeedback.textContent = "唐 · 开元通宝，进入独立 3D 案台抛掷";
     el.livePreviewWrap.classList.remove("hidden");
     el.tripleBoardWrap.classList.add("hidden");
     el.boardHint.textContent = "自下而上（初爻→上爻）";
@@ -659,6 +607,11 @@
     el.rightPanelMeta.textContent = "待起卦象";
     renderPreviewStack();
     updateCastControls();
+    CoinArena.sync({
+      question: getActiveQuestion(),
+      lines: state.lines,
+      castMethod: state.castMethod
+    });
   }
 
   function loadCaseState(idx) {
@@ -768,9 +721,9 @@
     el.methodCoins.addEventListener("click", function () { setCastMethod("coins"); });
     el.methodTakashima.addEventListener("click", function () { setCastMethod("takashima"); });
 
-    el.btnToss.addEventListener("click", handleTossClick);
+    el.btnOpenArena.addEventListener("click", openCoinArena);
     el.btnResetCast.addEventListener("click", resetCastState);
-    el.btnFreeAgain.addEventListener("click", resetCastState);
+    el.btnFreeAgain.addEventListener("click", openCoinArena);
     el.btnCopy.addEventListener("click", copyResultText);
 
     el.caseQueue.addEventListener("click", function (e) {
@@ -868,6 +821,38 @@
   }
 
   function init() {
+    CoinArena.init({
+      onLineCast: function (newLine) {
+        state.lines.push(newLine);
+        var idx = state.lines.length - 1;
+        el.tossFeedback.innerHTML =
+          "<strong>" + LINE_NAMES[idx] + "</strong>：" + newLine.coins.join("+") + "=" + newLine.sum +
+          " · <strong>" + newLine.label + (newLine.isMoving ? " " + newLine.mark : "") + "</strong>";
+        renderPreviewStack();
+        updateCastControls();
+        if (state.lines.length === 6) {
+          finishDivination(false);
+        }
+      },
+      onTakashimaComplete: function (fullLines) {
+        state.lines = fullLines.slice();
+        var movingIdx = fullLines.findIndex(function (l) { return l.isMoving; });
+        el.tossFeedback.innerHTML =
+          "略筮成卦 · 单动在 <strong>" + LINE_NAMES[movingIdx] + "</strong>（" +
+          fullLines[movingIdx].label + " " + fullLines[movingIdx].mark + "）";
+        renderPreviewStack();
+        updateCastControls();
+        finishDivination(false);
+      },
+      onReset: function () {
+        resetCastState();
+      },
+      onConfirm: function () {
+        if (state.currentResult) {
+          showToast("已展开本互之三卦与高岛推演");
+        }
+      }
+    });
     loadStorage();
     renderHud();
     renderHistory();

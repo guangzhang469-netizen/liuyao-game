@@ -1,0 +1,573 @@
+/* 独立 3D 开元通宝抛卦案台 */
+.coin-arena-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(197, 155, 72, 0.2), transparent 52%),
+    radial-gradient(circle at 50% 100%, rgba(178, 58, 44, 0.14), transparent 55%),
+    rgba(16, 11, 8, 0.94);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 22px 20px;
+  color: #f6eedf;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.coin-arena-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 顶部信息条 */
+.arena-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: rgba(40, 29, 21, 0.82);
+  border: 1px solid rgba(214, 178, 108, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  flex-wrap: wrap;
+}
+
+.arena-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.arena-seal {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #b23a2c, #7e2116);
+  border: 1px solid rgba(244, 210, 138, 0.5);
+  color: #fff6e6;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.arena-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  color: #fbf2df;
+}
+
+.arena-question {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: rgba(235, 218, 184, 0.8);
+  max-width: 520px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.arena-lamps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.arena-lamp {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 178, 108, 0.35);
+  background: rgba(20, 14, 10, 0.65);
+  color: rgba(235, 218, 184, 0.5);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  transition: all 0.25s ease;
+}
+
+.arena-lamp.done {
+  background: linear-gradient(135deg, #c59b48, #8e6720);
+  color: #fffaf0;
+  border-color: #f0d48f;
+  box-shadow: 0 0 10px rgba(231, 201, 128, 0.45);
+}
+
+.arena-lamp.moving {
+  background: linear-gradient(135deg, #c84435, #8f2419);
+  border-color: #f5b4a7;
+  box-shadow: 0 0 12px rgba(200, 68, 53, 0.6);
+}
+
+.arena-lamp.current {
+  border-color: #f1d48a;
+  color: #f1d48a;
+  box-shadow: 0 0 0 2px rgba(241, 212, 138, 0.22);
+}
+
+/* 中央主舞台 + 右侧逐爻槽 */
+.arena-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 18px;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.arena-stage-wrap {
+  position: relative;
+  height: 100%;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1250px;
+  overflow: visible;
+}
+
+/* 圆形红漆鎏金八卦卜盘 */
+.arena-tray {
+  position: relative;
+  width: min(640px, 86vw);
+  height: min(400px, 52vh);
+  transform-style: preserve-3d;
+  transform: rotateX(28deg);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(168, 52, 38, 0.92) 0%, rgba(102, 27, 20, 0.95) 56%, rgba(56, 15, 11, 0.98) 100%);
+  border: 10px solid #4c2d1b;
+  box-shadow:
+    inset 0 0 0 3px rgba(226, 189, 108, 0.72),
+    inset 0 0 0 14px rgba(38, 13, 10, 0.48),
+    inset 0 18px 46px rgba(0, 0, 0, 0.52),
+    0 22px 0 #2b180e,
+    0 34px 72px rgba(0, 0, 0, 0.7);
+}
+
+.arena-tray::before {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(235, 202, 126, 0.42);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 26%, rgba(235, 202, 126, 0.14) 26.5% 27%, transparent 27.5%),
+    radial-gradient(circle at 50% 50%, transparent 0 58%, rgba(235, 202, 126, 0.18) 58.5% 59.2%, transparent 60%);
+  pointer-events: none;
+}
+
+.arena-tray.shake {
+  animation: trayShake 0.22s ease;
+}
+
+@keyframes trayShake {
+  0% { transform: rotateX(28deg) translate3d(0, 0, 0); }
+  25% { transform: rotateX(27.2deg) translate3d(-4px, 3px, -2px); }
+  55% { transform: rotateX(28.5deg) translate3d(4px, 2px, -1px); }
+  80% { transform: rotateX(27.8deg) translate3d(-2px, 1px, 0); }
+  100% { transform: rotateX(28deg) translate3d(0, 0, 0); }
+}
+
+.tray-bagua-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.tray-bagua-glyph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: rgba(240, 206, 130, 0.45);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transform-origin: center;
+}
+
+.tray-center-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 206, 130, 0.35);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  color: rgba(240, 206, 130, 0.22);
+  pointer-events: none;
+}
+
+/* 撞击涟漪与金粉 */
+.arena-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.impact-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 210, 128, 0.85);
+  box-shadow: 0 0 16px rgba(244, 210, 128, 0.65);
+  animation: rippleExpand 0.55s ease-out forwards;
+}
+
+@keyframes rippleExpand {
+  0% { transform: translate3d(var(--ix, 0px), var(--iy, 0px), 2px) scale(0.4); opacity: 0.95; }
+  100% { transform: translate3d(var(--ix, 0px), var(--iy, 0px), 2px) scale(3.4); opacity: 0; }
+}
+
+.impact-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d1 0%, #e5b856 65%, transparent 100%);
+  animation: sparkFly 0.55s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+
+@keyframes sparkFly {
+  0% {
+    transform: translate3d(var(--sx, 0px), var(--sy, 0px), 6px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--sx, 0px) + var(--dx, 0px)), calc(var(--sy, 0px) + var(--dy, 0px)), var(--dz, 40px)) scale(0.1);
+    opacity: 0;
+  }
+}
+
+/* 3D 铜钱实体层 */
+.arena-coins-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.coin-shadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 108px;
+  height: 108px;
+  margin-left: -54px;
+  margin-top: -54px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(12, 6, 4, 0.72) 0%, rgba(12, 6, 4, 0.25) 58%, transparent 72%);
+  transform: translate3d(0, 0, 1px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.coin3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 112px;
+  margin-left: -56px;
+  margin-top: -56px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.coin3d-face,
+.coin3d-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.coin3d-face {
+  backface-visibility: hidden;
+  filter: drop-shadow(0 0 1px rgba(45, 28, 12, 0.65));
+}
+
+.coin3d-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.coin3d-front {
+  transform: translateZ(5px);
+}
+
+.coin3d-back {
+  transform: rotateY(180deg) translateZ(5px);
+}
+
+/* 5 层青铜边缘切片构建真实 10px 厚度 */
+.coin3d-edge {
+  background:
+    conic-gradient(from 0deg, #694c24, #b58d46, #5e421c, #c89f55, #694c24);
+  box-shadow: inset 0 0 0 3px #4e3616;
+  -webkit-mask-image: radial-gradient(circle, transparent 0 43%, #000 44% 100%);
+  mask-image: radial-gradient(circle, transparent 0 43%, #000 44% 100%);
+}
+
+.coin3d-edge.e1 { transform: translateZ(-4px); }
+.coin3d-edge.e2 { transform: translateZ(-2px); }
+.coin3d-edge.e3 { transform: translateZ(0px); }
+.coin3d-edge.e4 { transform: translateZ(2px); }
+.coin3d-edge.e5 { transform: translateZ(4px); }
+
+/* 右侧逐爻浮现槽 */
+.arena-side {
+  background: rgba(34, 25, 19, 0.85);
+  border: 1px solid rgba(214, 178, 108, 0.28);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+.arena-side-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: #f3dfb0;
+  letter-spacing: 0.08em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(214, 178, 108, 0.2);
+}
+
+.arena-side-sub {
+  font-size: 11px;
+  color: rgba(235, 218, 184, 0.6);
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+.arena-yao-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.arena-yao-item {
+  display: grid;
+  grid-template-columns: 36px 1fr 20px 54px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(246, 240, 227, 0.05);
+  border: 1px solid rgba(214, 178, 108, 0.14);
+}
+
+.arena-yao-item.is-current {
+  border-color: rgba(241, 212, 138, 0.55);
+  background: rgba(241, 212, 138, 0.1);
+}
+
+.arena-yao-item.is-moving {
+  border-color: rgba(208, 84, 68, 0.65);
+  background: rgba(178, 58, 44, 0.22);
+}
+
+.arena-yao-pos {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  color: rgba(242, 226, 192, 0.85);
+}
+
+.arena-yao-bar {
+  height: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.arena-yao-seg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: #e6c678;
+}
+
+.arena-yao-bar.yin .arena-yao-seg {
+  width: 43%;
+}
+
+.arena-yao-bar.empty .arena-yao-seg {
+  background: transparent;
+  border: 1px dashed rgba(235, 218, 184, 0.25);
+}
+
+.arena-yao-bar.moving .arena-yao-seg {
+  background: #ee7261;
+  box-shadow: 0 0 8px rgba(238, 114, 97, 0.5);
+}
+
+.arena-yao-mark {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f48c7d;
+}
+
+.arena-yao-label {
+  font-size: 11px;
+  text-align: right;
+  color: rgba(235, 218, 184, 0.78);
+  white-space: nowrap;
+}
+
+.arena-result-banner {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(178, 58, 44, 0.18);
+  border: 1px solid rgba(241, 212, 138, 0.3);
+  font-size: 12.5px;
+  color: #fbeed2;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* 底部控制与蓄力栏 */
+.arena-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(34, 25, 19, 0.85);
+  border: 1px solid rgba(214, 178, 108, 0.28);
+  border-radius: 14px;
+}
+
+.arena-feedback {
+  font-size: 14px;
+  color: #f6e7c6;
+  min-height: 22px;
+  text-align: center;
+}
+
+.arena-feedback strong {
+  color: #f7c96d;
+  font-family: var(--font-serif);
+}
+
+.arena-power-wrap {
+  width: min(360px, 84vw);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arena-power-label {
+  font-size: 12px;
+  color: rgba(235, 218, 184, 0.75);
+  white-space: nowrap;
+}
+
+.arena-power-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(214, 178, 108, 0.32);
+  overflow: hidden;
+}
+
+.arena-power-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c59b48 0%, #e7b857 55%, #d95340 100%);
+  transition: width 0.05s linear;
+}
+
+.arena-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.arena-hint {
+  font-size: 11.5px;
+  color: rgba(235, 218, 184, 0.56);
+}
+
+/* 响应式 */
+@media (max-width: 900px) {
+  .coin-arena-overlay {
+    padding: 10px 12px 14px;
+    overflow-y: auto;
+  }
+
+  .arena-body {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .arena-stage-wrap {
+    min-height: 280px;
+  }
+
+  .arena-tray {
+    height: 250px;
+  }
+
+  .coin3d {
+    width: 84px;
+    height: 84px;
+    margin-left: -42px;
+    margin-top: -42px;
+  }
+
+  .coin-shadow {
+    width: 82px;
+    height: 82px;
+    margin-left: -41px;
+    margin-top: -41px;
+  }
+}

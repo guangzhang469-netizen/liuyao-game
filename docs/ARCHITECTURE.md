@@ -6,15 +6,17 @@
 
 | 目录 / 文件 | 层级 | 职责说明 |
 | --- | --- | --- |
-| `index.html` | 入口层 | 桌面端三栏工作台 DOM 结构与脚本加载顺序定义 |
+| `index.html` | 入口层 | 桌面端三栏工作台 DOM 结构、独立 3D 抛卦案台 DOM 与脚本加载顺序定义 |
 | `manifest.json` | 入口层 | PWA standalone 桌面应用清单 |
 | `scripts/launch-desktop.bat` | 脚本层 | Windows 独立窗口启动器（优先 Edge/Chrome `--app` 模式打开 `..\index.html`） |
 | `src/data/hexagrams.js` | 数据层 | 八卦 `TRIGRAMS` 与完整 64 卦 `HEXAGRAMS`（自下而上 `下卦3位+上卦3位` 编码） |
 | `src/data/cases.js` | 数据层 | 称号阶梯 `TITLES` 与 6 位《高岛易断》实占风格来客案件 `LIST` |
-| `src/core/engine.js` | 核心层 | 三钱六爻起卦 `tossCoins()`、基础断卦 `analyzeDivination()` 与 Web Audio 合成音效 `SoundFX` |
+| `src/core/engine.js` | 核心层 | 三钱六爻起卦 `tossCoins()`、基础断卦 `analyzeDivination()` 与 Web Audio 动态音效（`playCoinThrow` / `playCoinBounce` / `playChime`） |
 | `src/core/takashima.js` | 核心层 | 高岛略筮法 `takashimaDivinate()`、互卦 `computeMutualCode()`、世应与四维推演 `analyzeTakashima()` |
-| `src/ui/app.js` | 视图层 | 故事/自由双模式状态机、三卦排盘渲染、判词结算、`localStorage` 存档与历史卦录 |
-| `src/styles/main.css` | 样式层 | 暗胡桃木书案 + 暖宣纸卷宗三栏桌面布局、铜钱 3D 抛掷动画与响应式降级 |
+| `src/ui/coin-arena.js` | 视图层 | 独立 3D **唐 · 开元通宝** 抛卦案台（`requestAnimationFrame` 刚体抛物线、弹跳、投影、金光涟漪与蓄力控制） |
+| `src/ui/app.js` | 视图层 | 桌面端三栏工作台控制器、故事/自由双模式状态机与 `localStorage` 存档 |
+| `src/styles/main.css` | 样式层 | 暗胡桃木书案 + 暖宣纸卷宗三栏桌面布局与响应式降级 |
+| `src/styles/coin-arena.css` | 样式层 | 独立 3D 抛卦案台、红漆鎏金八卦卜盘与立体厚度铜钱样式 |
 | `.github/workflows/pages.yml` | CI/CD | 推送到 `main` 分支自动部署 GitHub Pages |
 
 ## 脚本加载顺序
@@ -24,7 +26,8 @@ src/data/hexagrams.js
   → src/core/engine.js
     → src/core/takashima.js
       → src/data/cases.js
-        → src/ui/app.js
+        → src/ui/coin-arena.js
+          → src/ui/app.js
 ```
 
 ## 《高岛易断》核心推演维度
@@ -35,10 +38,3 @@ src/data/hexagrams.js
 2. **感应（`ganYing`）**：判断主断爻与对应爻（初↔四、二↔五、三↔上）是否正应，以及邻爻承乘关系。
 3. **互卦暗流（`huGua`）**：取二三四爻为下互、三四五爻为上互，揭示事态演进的内在过程。
 4. **之卦归宿（`zhiGua`）**：由动爻阴阳互换形成之卦，研判事件终局趋向。
-
-## 后续可扩展方向
-
-- 在 `src/data/` 中补充完整 384 爻爻辞与纳甲六亲六神映射表。
-- 在 `src/core/` 中扩展装卦引擎（纳甲、世应、旬空、月建日辰旺衰）。
-- 在 `src/data/cases.js` 中增加更多高岛实占改编剧本与多日连锁事件。
-- 在 `src/ui/` 中拆分独立模块（铜钱舞台、三卦排盘、历史抽屉、剧情结算）。

@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#2a211a" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="src/styles/main.css" />
+  <link rel="stylesheet" href="src/styles/coin-arena.css" />
 </head>
 <body>
   <div class="desk-shell">
@@ -135,60 +136,25 @@
             <span id="stageStatusText" class="stage-status">待起初爻</span>
           </div>
 
-          <div class="coins-row" aria-label="三枚古铜钱">
-            <div class="coin-slot">
-              <div class="coin" id="coin0">
-                <div class="coin-face coin-front">
-                  <span class="coin-char top">乾</span>
-                  <span class="coin-char bottom">隆</span>
-                  <span class="coin-char right">通</span>
-                  <span class="coin-char left">寶</span>
-                </div>
-                <div class="coin-face coin-back">
-                  <span class="coin-back-mark left">満</span>
-                  <span class="coin-back-mark right">背</span>
-                </div>
-              </div>
-              <span class="coin-label" id="coinLabel0">正 · 3</span>
+          <div class="mini-coins-row" aria-label="唐开元通宝预览">
+            <div class="mini-coin-slot">
+              <div class="mini-coin" id="miniCoin0"></div>
+              <span class="coin-label" id="coinLabel0">開元 · 3</span>
             </div>
-
-            <div class="coin-slot">
-              <div class="coin" id="coin1">
-                <div class="coin-face coin-front">
-                  <span class="coin-char top">乾</span>
-                  <span class="coin-char bottom">隆</span>
-                  <span class="coin-char right">通</span>
-                  <span class="coin-char left">寶</span>
-                </div>
-                <div class="coin-face coin-back">
-                  <span class="coin-back-mark left">満</span>
-                  <span class="coin-back-mark right">背</span>
-                </div>
-              </div>
-              <span class="coin-label" id="coinLabel1">正 · 3</span>
+            <div class="mini-coin-slot">
+              <div class="mini-coin" id="miniCoin1"></div>
+              <span class="coin-label" id="coinLabel1">開元 · 3</span>
             </div>
-
-            <div class="coin-slot">
-              <div class="coin" id="coin2">
-                <div class="coin-face coin-front">
-                  <span class="coin-char top">乾</span>
-                  <span class="coin-char bottom">隆</span>
-                  <span class="coin-char right">通</span>
-                  <span class="coin-char left">寶</span>
-                </div>
-                <div class="coin-face coin-back">
-                  <span class="coin-back-mark left">満</span>
-                  <span class="coin-back-mark right">背</span>
-                </div>
-              </div>
-              <span class="coin-label" id="coinLabel2">正 · 3</span>
+            <div class="mini-coin-slot">
+              <div class="mini-coin" id="miniCoin2"></div>
+              <span class="coin-label" id="coinLabel2">開元 · 3</span>
             </div>
           </div>
 
           <div class="cast-progress-wrap">
             <div class="cast-progress-label">
               <span id="progressText">已完成 0 / 6 爻</span>
-              <span id="tossFeedback" class="toss-feedback">轻触按钮掷钱，自初爻排至上爻</span>
+              <span id="tossFeedback" class="toss-feedback">唐 · 开元通宝，进入独立 3D 案台抛掷</span>
             </div>
             <div class="progress-track">
               <div id="progressFill" class="progress-fill"></div>
@@ -196,7 +162,7 @@
           </div>
 
           <div class="cast-actions">
-            <button id="btnToss" class="btn btn-primary" type="button">掷钱起初爻</button>
+            <button id="btnOpenArena" class="btn btn-primary" type="button">进入 3D 抛卦案台</button>
             <button id="btnResetCast" class="btn btn-ghost hidden" type="button">重起此卦</button>
           </div>
         </div>
@@ -343,7 +309,7 @@
         <button id="btnCloseRules" class="btn btn-ghost btn-sm" type="button">关闭</button>
       </div>
       <ul class="rules-list">
-        <li><strong>三钱六爻法</strong>：每掷三枚铜钱计 1 爻（正面乾隆通宝字面=3，背面=2）。6 为老阴（<code>×</code> 动变阳），7 为少阳，8 为少阴，9 为老阳（<code>○</code> 动变阴）。</li>
+        <li><strong>三钱六爻法</strong>：每掷三枚<strong>唐 · 开元通宝</strong>计 1 爻（正面「開元通寶」计 3，背面经典「仰月纹」计 2）。6 为老阴（<code>×</code> 动变阳），7 为少阳，8 为少阴，9 为老阳（<code>○</code> 动变阴）。</li>
         <li><strong>高岛略筮法</strong>：模拟高岛嘉右卫门常用之法，一键生成<strong>恰有一爻发动</strong>的卦象，聚焦单动爻之变，断事简洁精准。</li>
         <li><strong>本卦 · 互卦 · 之卦</strong>：本卦观当下处境；互卦（二三四爻为下互、三四五爻为上互）察事态暗流与过程；之卦（变卦）观终局趋向。</li>
         <li><strong>当位与得中</strong>：阳爻居初/三/五位、阴爻居二/四/上位为「当位」；居二爻或五爻为「得中」。当位得中者多能稳掌全局。</li>
@@ -354,6 +320,59 @@
     </div>
   </div>
 
+  <!-- 独立 3D 开元通宝抛卦案台 -->
+  <div id="coinArenaOverlay" class="coin-arena-overlay" role="dialog" aria-modal="true" aria-label="3D 开元通宝抛卦案台">
+    <div class="arena-topbar">
+      <div class="arena-title-group">
+        <div class="arena-seal" aria-hidden="true">唐</div>
+        <div>
+          <h2 class="arena-title">开元通宝 · 3D 抛卦案台</h2>
+          <p id="arenaQuestion" class="arena-question">所占：今日综合运势</p>
+        </div>
+      </div>
+      <div class="arena-top-right">
+        <div id="arenaLamps" class="arena-lamps" aria-label="六爻进度灯"></div>
+        <button id="btnArenaClose" class="top-btn" type="button">返回案台</button>
+      </div>
+    </div>
+
+    <div class="arena-body">
+      <div class="arena-stage-wrap">
+        <div id="arenaTray" class="arena-tray">
+          <div id="arenaBaguaRing" class="tray-bagua-ring"></div>
+          <div class="tray-center-mark" aria-hidden="true">易</div>
+          <div id="arenaFxLayer" class="arena-fx-layer"></div>
+          <div id="arenaCoinsLayer" class="arena-coins-layer"></div>
+        </div>
+      </div>
+
+      <aside class="arena-side" aria-label="已成爻象">
+        <h3 class="arena-side-title">
+          <span>逐爻浮现</span>
+          <span class="arena-side-sub">初爻→上爻</span>
+        </h3>
+        <div id="arenaYaoList" class="arena-yao-list"></div>
+        <div id="arenaResultBanner" class="arena-result-banner hidden"></div>
+      </aside>
+    </div>
+
+    <div class="arena-bottom">
+      <div id="arenaFeedback" class="arena-feedback">点击或长按按钮（或空格键）蓄力，抛掷三枚唐 · 开元通宝</div>
+      <div class="arena-power-wrap">
+        <span class="arena-power-label">抛掷力度</span>
+        <div class="arena-power-track">
+          <div id="arenaPowerFill" class="arena-power-fill"></div>
+        </div>
+      </div>
+      <div class="arena-controls">
+        <button id="btnArenaThrow" class="btn btn-primary" type="button">长按蓄力 · 掷初爻</button>
+        <button id="btnArenaConfirm" class="btn btn-secondary hidden" type="button">展开卦盘推演</button>
+        <button id="btnArenaReset" class="btn btn-ghost hidden" type="button" style="color:#f2e2c4;border-color:rgba(214,178,108,0.4);">重起此卦</button>
+      </div>
+      <span class="arena-hint">支持长按蓄力调整抛掷高度与旋转 · 空格键可抛掷 · Esc 返回</span>
+    </div>
+  </div>
+
   <!-- Toast 提示 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -361,6 +380,7 @@
   <script src="src/core/engine.js"></script>
   <script src="src/core/takashima.js"></script>
   <script src="src/data/cases.js"></script>
+  <script src="src/ui/coin-arena.js"></script>
   <script src="src/ui/app.js"></script>
 </body>
 </html>
