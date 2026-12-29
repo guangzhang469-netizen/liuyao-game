@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>吞象易馆 · 高岛六爻案</title>
+  <meta name="description" content="融合传统六爻与《高岛易断》心法的桌面端古风断卦游戏，支持坐馆断卦故事模式与诚心自占自由模式。" />
+  <meta name="theme-color" content="#2a211a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="desk-shell">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">易</div>
+        <div class="brand-text">
+          <h1 class="brand-title">吞象易馆 · 高岛六爻案</h1>
+          <p class="brand-subtitle">以易观象 · 略筮断机 · 坐馆问世</p>
+        </div>
+      </div>
+
+      <div class="hud-stats" aria-label="易馆状态">
+        <div class="stat-pill">
+          <span class="stat-label">日程</span>
+          <span id="statDay" class="stat-value">第 1 天</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">声望</span>
+          <span id="statRep" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">润金</span>
+          <span id="statGold" class="stat-value">0 两</span>
+        </div>
+        <div class="stat-pill stat-title">
+          <span class="stat-label">称号</span>
+          <span id="statTitle" class="stat-value">观象学徒</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="play-mode-switch" role="tablist" aria-label="游玩模式">
+          <button id="btnPlayStory" class="play-mode-btn active" type="button" role="tab" aria-selected="true">坐馆断卦</button>
+          <button id="btnPlayFree" class="play-mode-btn" type="button" role="tab" aria-selected="false">诚心自占</button>
+        </div>
+        <button id="btnSound" class="top-btn" type="button" title="切换音效">音效：开</button>
+        <button id="btnRules" class="top-btn" type="button">高岛心法</button>
+        <button id="btnHistory" class="top-btn" type="button">
+          卦录 <span id="historyCount" class="badge-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 桌面端三栏工作台 -->
+    <main class="workbench">
+      <!-- 左栏：案头卷宗 -->
+      <aside class="panel panel-left" aria-label="案头卷宗">
+        <div class="panel-header">
+          <h2 id="leftPanelTitle" class="panel-title">案头卷宗</h2>
+          <span id="leftPanelMeta" class="panel-meta">待断 6 案</span>
+        </div>
+
+        <!-- 故事模式：来客队列 -->
+        <div id="storySidebar" class="sidebar-body">
+          <div id="caseQueue" class="case-queue"></div>
+          <div class="sidebar-footer">
+            <div class="case-progress-wrap">
+              <div class="case-progress-text">
+                <span>坐馆进度</span>
+                <span id="caseProgressLabel">0 / 6</span>
+              </div>
+              <div class="progress-track">
+                <div id="caseProgressFill" class="progress-fill"></div>
+              </div>
+            </div>
+            <button id="btnResetProgress" class="btn btn-danger-ghost btn-sm" type="button">重置进度</button>
+          </div>
+        </div>
+
+        <!-- 自由模式：所占问题 -->
+        <div id="freeSidebar" class="sidebar-body hidden">
+          <label class="field-label" for="questionInput">心中所问</label>
+          <textarea
+            id="questionInput"
+            class="question-textarea"
+            rows="4"
+            maxlength="80"
+            placeholder="默念一事并写下问题，例如：近期工作变动是否顺利？留空则测今日综合运势。"
+          ></textarea>
+          <div class="field-label" style="margin-top: 14px;">快捷问事</div>
+          <div id="quickTags" class="quick-tags">
+            <button type="button" class="tag-chip" data-question="今日综合运势如何？">今日运势</button>
+            <button type="button" class="tag-chip" data-question="近期事业与工作发展如何？">事业发展</button>
+            <button type="button" class="tag-chip" data-question="近期感情与桃花走向如何？">感情桃花</button>
+            <button type="button" class="tag-chip" data-question="近期财运与收入机会如何？">财运机会</button>
+            <button type="button" class="tag-chip" data-question="近期考试或学习进展如何？">学业考试</button>
+            <button type="button" class="tag-chip" data-question="眼前这个决定是否适合推进？">抉择参考</button>
+          </div>
+          <p class="free-tip">
+            高岛易断强调“一事一占、诚意感通”。同一问题在未出现新变化前，不宜反复重占。
+          </p>
+        </div>
+      </aside>
+
+      <!-- 中栏：主卦案台 -->
+      <section class="panel panel-center" aria-label="主卦案台">
+        <!-- 当前案情/所问 -->
+        <div class="dossier-banner" id="dossierBanner">
+          <div class="dossier-top">
+            <div class="dossier-client">
+              <div id="dossierSeal" class="client-seal">沈</div>
+              <div>
+                <div class="client-name-row">
+                  <span id="dossierClientName" class="client-name">沈茂昌</span>
+                  <span id="dossierClientRole" class="client-role">丝绸行东家</span>
+                  <span id="dossierCategory" class="category-badge">商贸契约</span>
+                </div>
+                <p id="dossierQuestion" class="dossier-question"></p>
+              </div>
+            </div>
+            <span id="dossierDayTag" class="day-badge">第 1 天</span>
+          </div>
+          <p id="dossierStory" class="dossier-story"></p>
+        </div>
+
+        <!-- 起卦控制与铜钱舞台 -->
+        <div class="cast-station">
+          <div class="cast-head">
+            <div class="method-toggle" role="tablist" aria-label="起卦方式">
+              <button id="methodCoins" type="button" class="method-btn active" role="tab" aria-selected="true">三钱六爻法</button>
+              <button id="methodTakashima" type="button" class="method-btn" role="tab" aria-selected="false">高岛略筮法（单动爻）</button>
+            </div>
+            <span id="stageStatusText" class="stage-status">待起初爻</span>
+          </div>
+
+          <div class="coins-row" aria-label="三枚古铜钱">
+            <div class="coin-slot">
+              <div class="coin" id="coin0">
+                <div class="coin-face coin-front">
+                  <span class="coin-char top">乾</span>
+                  <span class="coin-char bottom">隆</span>
+                  <span class="coin-char right">通</span>
+                  <span class="coin-char left">寶</span>
+                </div>
+                <div class="coin-face coin-back">
+                  <span class="coin-back-mark left">満</span>
+                  <span class="coin-back-mark right">背</span>
+                </div>
+              </div>
+              <span class="coin-label" id="coinLabel0">正 · 3</span>
+            </div>
+
+            <div class="coin-slot">
+              <div class="coin" id="coin1">
+                <div class="coin-face coin-front">
+                  <span class="coin-char top">乾</span>
+                  <span class="coin-char bottom">隆</span>
+                  <span class="coin-char right">通</span>
+                  <span class="coin-char left">寶</span>
+                </div>
+                <div class="coin-face coin-back">
+                  <span class="coin-back-mark left">満</span>
+                  <span class="coin-back-mark right">背</span>
+                </div>
+              </div>
+              <span class="coin-label" id="coinLabel1">正 · 3</span>
+            </div>
+
+            <div class="coin-slot">
+              <div class="coin" id="coin2">
+                <div class="coin-face coin-front">
+                  <span class="coin-char top">乾</span>
+                  <span class="coin-char bottom">隆</span>
+                  <span class="coin-char right">通</span>
+                  <span class="coin-char left">寶</span>
+                </div>
+                <div class="coin-face coin-back">
+                  <span class="coin-back-mark left">満</span>
+                  <span class="coin-back-mark right">背</span>
+                </div>
+              </div>
+              <span class="coin-label" id="coinLabel2">正 · 3</span>
+            </div>
+          </div>
+
+          <div class="cast-progress-wrap">
+            <div class="cast-progress-label">
+              <span id="progressText">已完成 0 / 6 爻</span>
+              <span id="tossFeedback" class="toss-feedback">轻触按钮掷钱，自初爻排至上爻</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="cast-actions">
+            <button id="btnToss" class="btn btn-primary" type="button">掷钱起初爻</button>
+            <button id="btnResetCast" class="btn btn-ghost hidden" type="button">重起此卦</button>
+          </div>
+        </div>
+
+        <!-- 实时六爻 / 成卦三卦并列排盘 -->
+        <div class="board-wrap">
+          <div class="board-head">
+            <h3 class="sub-title">卦盘呈现</h3>
+            <span id="boardHint" class="board-hint">自下而上（初爻→上爻）</span>
+          </div>
+
+          <!-- 未成卦时显示实时单卦 -->
+          <div id="livePreviewWrap" class="live-preview">
+            <div id="previewStack" class="yao-stack"></div>
+          </div>
+
+          <!-- 成卦后显示本卦 · 互卦 · 之卦 -->
+          <div id="tripleBoardWrap" class="triple-board hidden"></div>
+        </div>
+      </section>
+
+      <!-- 右栏：高岛推演 & 判词抉择 -->
+      <aside class="panel panel-right" aria-label="高岛推演与判词">
+        <div class="panel-header">
+          <h2 class="panel-title">高岛推演 &amp; 判词</h2>
+          <span id="rightPanelMeta" class="panel-meta">待起卦象</span>
+        </div>
+
+        <!-- 未成卦占位引导 -->
+        <div id="rightPlaceholder" class="right-placeholder">
+          <div class="placeholder-seal">象</div>
+          <p class="placeholder-title">先起六爻，后断进退</p>
+          <p class="placeholder-text">
+            在中栏选择「三钱六爻法」逐爻手摇，或用「高岛略筮法」一键求得单动爻卦象。成卦后将展开：
+          </p>
+          <ul class="placeholder-list">
+            <li><strong>本卦 · 互卦 · 之卦</strong> 三重观象</li>
+            <li><strong>时位 · 感应 · 暗流 · 归宿</strong> 四维推演</li>
+            <li><strong>进 / 守 / 退</strong> 判词抉择与剧情结算</li>
+          </ul>
+        </div>
+
+        <!-- 成卦后内容 -->
+        <div id="rightAnalysis" class="right-analysis hidden">
+          <div class="hex-guaci-box">
+            <div id="analysisHexHeader" class="analysis-hex-header"></div>
+            <p id="analysisGuaCi" class="analysis-guaci"></p>
+            <p id="analysisSummary" class="analysis-summary"></p>
+          </div>
+
+          <!-- 高岛易断四维推演卡片 -->
+          <div class="rules-grid">
+            <div class="rule-card">
+              <div class="rule-label"><span class="rule-dot shiwei"></span>时位（当位 · 得中）</div>
+              <p id="ruleShiWei" class="rule-text"></p>
+            </div>
+            <div class="rule-card">
+              <div class="rule-label"><span class="rule-dot ganying"></span>感应（正应 · 承乘）</div>
+              <p id="ruleGanYing" class="rule-text"></p>
+            </div>
+            <div class="rule-card">
+              <div class="rule-label"><span class="rule-dot hugua"></span>互卦暗流（内在进程）</div>
+              <p id="ruleHuGua" class="rule-text"></p>
+            </div>
+            <div class="rule-card">
+              <div class="rule-label"><span class="rule-dot zhigua"></span>之卦归宿（终局趋向）</div>
+              <p id="ruleZhiGua" class="rule-text"></p>
+            </div>
+          </div>
+
+          <!-- 故事模式：判词抉择区 -->
+          <div id="storyDecisionSection" class="decision-section">
+            <h3 class="sub-title">呈示判词</h3>
+            <p class="decision-tip">综合本互之三卦与主断爻，择一断语批复来客：</p>
+            <div id="choiceButtons" class="choice-list"></div>
+          </div>
+
+          <!-- 故事模式：结算反馈区 -->
+          <div id="storyOutcomeSection" class="outcome-section hidden">
+            <div id="outcomeBadgeRow" class="outcome-badge-row"></div>
+            <p id="outcomeText" class="outcome-text"></p>
+            <div class="stance-reason-box">
+              <div class="stance-reason-title">卦理印证</div>
+              <p id="stanceReasonText" class="stance-reason-text"></p>
+            </div>
+            <div class="takashima-note-box">
+              <div class="takashima-note-title">高岛易断批注</div>
+              <p id="takashimaNoteText" class="takashima-note-text"></p>
+            </div>
+            <div class="outcome-actions">
+              <button id="btnNextCase" class="btn btn-primary btn-block" type="button">迎接下一位来客</button>
+            </div>
+          </div>
+
+          <!-- 自由模式：四维运势与复制 -->
+          <div id="freeAdviceSection" class="free-advice-section hidden">
+            <h3 class="sub-title">分项断语</h3>
+            <div class="aspect-mini-grid">
+              <div class="aspect-mini">
+                <span class="aspect-mini-label">事业学业</span>
+                <p id="aspectCareer" class="aspect-mini-text"></p>
+              </div>
+              <div class="aspect-mini">
+                <span class="aspect-mini-label">感情人缘</span>
+                <p id="aspectLove" class="aspect-mini-text"></p>
+              </div>
+              <div class="aspect-mini">
+                <span class="aspect-mini-label">财运资源</span>
+                <p id="aspectWealth" class="aspect-mini-text"></p>
+              </div>
+              <div class="aspect-mini">
+                <span class="aspect-mini-label">行动建议</span>
+                <p id="aspectAdvice" class="aspect-mini-text"></p>
+              </div>
+            </div>
+            <div class="free-actions">
+              <button id="btnCopy" class="btn btn-secondary" type="button">复制卦签</button>
+              <button id="btnFreeAgain" class="btn btn-ghost" type="button">再占一卦</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 历史卦录抽屉 -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="historyDrawer" class="drawer" aria-label="历史卦录">
+    <div class="drawer-header">
+      <h2 class="drawer-title">历史卦录</h2>
+      <button id="btnCloseDrawer" class="btn btn-ghost btn-sm" type="button">关闭</button>
+    </div>
+    <div id="historyList" class="drawer-body"></div>
+    <div class="drawer-footer">
+      <button id="btnClearHistory" class="btn btn-danger-ghost btn-sm" type="button">清空记录</button>
+    </div>
+  </aside>
+
+  <!-- 高岛心法与规则弹窗 -->
+  <div id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="rulesTitle" class="modal-title">《高岛易断》与六爻心法</h2>
+        <button id="btnCloseRules" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>三钱六爻法</strong>：每掷三枚铜钱计 1 爻（正面乾隆通宝字面=3，背面=2）。6 为老阴（<code>×</code> 动变阳），7 为少阳，8 为少阴，9 为老阳（<code>○</code> 动变阴）。</li>
+        <li><strong>高岛略筮法</strong>：模拟高岛嘉右卫门常用之法，一键生成<strong>恰有一爻发动</strong>的卦象，聚焦单动爻之变，断事简洁精准。</li>
+        <li><strong>本卦 · 互卦 · 之卦</strong>：本卦观当下处境；互卦（二三四爻为下互、三四五爻为上互）察事态暗流与过程；之卦（变卦）观终局趋向。</li>
+        <li><strong>当位与得中</strong>：阳爻居初/三/五位、阴爻居二/四/上位为「当位」；居二爻或五爻为「得中」。当位得中者多能稳掌全局。</li>
+        <li><strong>正应与世应</strong>：初与四、二与五、三与上阴阳相反为「正应」，代表外缘助力；世爻示自身，应爻示所占对象与外境。</li>
+        <li><strong>进 / 守 / 退</strong>：坐馆断卦需综合三卦吉凶与主断爻状态呈示判词，契合者得 <strong>+25 声望、+20 润金</strong>，偏离亦得 <strong>+5 声望</strong> 并获启示。</li>
+      </ul>
+      <p class="modal-footnote">提示：本游戏仅供中华传统文化体验与休闲娱乐使用，所有数据均保存于本地浏览器。</p>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/hexagrams.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/takashima.js"></script>
+  <script src="js/cases.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
