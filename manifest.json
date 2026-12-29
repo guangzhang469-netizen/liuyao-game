@@ -1,0 +1,11 @@
+{
+  "name": "吞象易馆 · 高岛六爻案",
+  "short_name": "吞象易馆",
+  "description": "融合传统六爻与《高岛易断》心法的桌面端古风断卦游戏，支持坐馆断卦故事模式与诚心自占自由模式。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e1813",
+  "theme_color": "#2a211a",
+  "orientation": "landscape",
+  "lang": "zh-CN"
+}
